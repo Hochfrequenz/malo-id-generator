@@ -291,11 +291,20 @@ func (s *Suite) Test_All_Id_Pages_Link_To_Mako_Prozesse() {
 			_ = os.Unsetenv("ID_TYPE_TO_GENERATE")
 		}
 	}()
-	for _, idType := range []string{"malo", "nelo", "melo", "trid", "srid", "lobue"} {
+	titles := map[string]string{
+		"MALO":  "<title>MarktlokationsId-Generator",
+		"NELO":  "<title>NetzlokationsId-Generator",
+		"MELO":  "<title>MesslokationsId-Generator",
+		"TRID":  "<title>Technische Ressource Id-Generator",
+		"SRID":  "<title>Steuerbare Ressource Id-Generator",
+		"LOBUE": "<title>Lokationsbündel-Id-Generator",
+	}
+	for idType, title := range titles {
 		err := os.Setenv("ID_TYPE_TO_GENERATE", idType)
 		then.AssertThat(s.T(), err, is.Nil())
 		response := performGetRequest(main.NewRouter(), "/")
 		then.AssertThat(s.T(), response.Code, is.EqualTo(http.StatusOK))
+		then.AssertThat(s.T(), strings.Contains(response.Body.String(), title), is.True())
 		then.AssertThat(s.T(), strings.Contains(response.Body.String(),
 			`<a class="mako" href="https://mako-prozesse.hochfrequenz.app">MaKo-Prozesse</a>`), is.True())
 	}
