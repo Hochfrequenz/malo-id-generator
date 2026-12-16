@@ -233,6 +233,9 @@ func (s *Suite) Test_MCP_Info_Page_Shows_Public_Origin_In_Production_Configurati
 	// it internally), so the page must show the mapped public origin, not the internal host
 	then.AssertThat(s.T(), strings.Contains(response.Body.String(), "https://markt.lokations.id/mcp"), is.True())
 	then.AssertThat(s.T(), strings.Contains(response.Body.String(), "http://example.com/mcp"), is.False())
+	// the Cursor snippet needs nothing but the URL, because the server is anonymous
+	then.AssertThat(s.T(), strings.Contains(response.Body.String(), "~/.cursor/mcp.json"), is.True())
+	then.AssertThat(s.T(), strings.Contains(response.Body.String(), `"url": "https://markt.lokations.id/mcp"`), is.True())
 }
 
 func (s *Suite) Test_Stylesheet_Is_Returned() {
