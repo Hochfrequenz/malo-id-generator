@@ -363,6 +363,11 @@ a.hflink {
     background-color: var(--grell-blau);
 }
 
+#solutions a.mako {
+    /* fallback: --grell-lila is only defined in companystylesheet newer than the pinned submodule commit */
+    background-color: var(--grell-lila, #aca3e1);
+}
+
 a.hflink {
     font-weight: 700; /* has to match the weight of Roboto Bold font-face */
 }
