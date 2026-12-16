@@ -5,7 +5,7 @@
     <title>MCP-Integration – ID-Generator</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="author" content="Hochfrequenz Unternehmensberatung GmbH">
-    <meta name="description" content="So bindest du die ID-Generatoren als MCP-Server in Claude, GitHub Copilot oder opencode ein">
+    <meta name="description" content="So bindest du die ID-Generatoren als MCP-Server in Claude, GitHub Copilot, opencode oder Cursor ein">
     <link rel="stylesheet" href="/style">
     <link rel="icon" type="image/x-icon" href="/favicon">
     <script>
@@ -41,7 +41,7 @@
         <p>
             Die ID-Generatoren stehen zusätzlich als <strong>MCP-Server</strong> (Model Context
             Protocol) bereit. Damit kannst du dir Test-IDs – etwa für Testdaten oder Demo-Systeme –
-            direkt in deinem KI-Assistenten (z.&nbsp;B. Claude, GitHub Copilot oder opencode)
+            direkt in deinem KI-Assistenten (z.&nbsp;B. Claude, GitHub Copilot, opencode oder Cursor)
             generieren lassen, ohne diese Website zu öffnen. Beispiel: Du fragst im Chat: „Gib mir
             eine MaLo-ID zum Testen“ – und bekommst eine ID mit gültiger Prüfziffer zurück.
         </p>
@@ -104,6 +104,19 @@
       "type": "remote",
       "url": "{{ .mcpURL }}",
       "enabled": true
+    }
+  }
+}</code></pre>
+            </li>
+            <li>
+                <a href="https://cursor.com/docs/mcp" target="_blank" rel="noopener noreferrer">Cursor&nbsp;↗</a>
+                <p class="mcp-note">
+                    In <code>~/.cursor/mcp.json</code> eintragen:
+                </p>
+                <pre class="mcp-code"><code>{
+  "mcpServers": {
+    "id-generator": {
+      "url": "{{ .mcpURL }}"
     }
   }
 }</code></pre>
