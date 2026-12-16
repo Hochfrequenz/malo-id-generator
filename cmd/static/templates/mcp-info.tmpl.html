@@ -5,7 +5,7 @@
     <title>MCP-Integration – ID-Generator</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="author" content="Hochfrequenz Unternehmensberatung GmbH">
-    <meta name="description" content="So bindest du die ID-Generatoren als MCP-Server in Claude, GitHub Copilot, opencode oder Cursor ein">
+    <meta name="description" content="So bindest du die ID-Generatoren als MCP-Server in Claude, GitHub Copilot, opencode, Cursor oder Gemini CLI ein">
     <link rel="stylesheet" href="/style">
     <link rel="icon" type="image/x-icon" href="/favicon">
     <script>
@@ -41,7 +41,7 @@
         <p>
             Die ID-Generatoren stehen zusätzlich als <strong>MCP-Server</strong> (Model Context
             Protocol) bereit. Damit kannst du dir Test-IDs – etwa für Testdaten oder Demo-Systeme –
-            direkt in deinem KI-Assistenten (z.&nbsp;B. Claude, GitHub Copilot, opencode oder Cursor)
+            direkt in deinem KI-Assistenten (z.&nbsp;B. Claude, GitHub Copilot, opencode, Cursor oder Gemini CLI)
             generieren lassen, ohne diese Website zu öffnen. Beispiel: Du fragst im Chat: „Gib mir
             eine MaLo-ID zum Testen“ – und bekommst eine ID mit gültiger Prüfziffer zurück.
         </p>
@@ -120,6 +120,23 @@
     }
   }
 }</code></pre>
+            </li>
+            <li>
+                <a href="https://geminicli.com/docs/tools/mcp-server/" target="_blank" rel="noopener noreferrer">Gemini CLI&nbsp;↗</a>
+                <p class="mcp-note">
+                    In <code>~/.gemini/settings.json</code> eintragen:
+                </p>
+                <pre class="mcp-code"><code>{
+  "mcpServers": {
+    "id-generator": {
+      "httpUrl": "{{ .mcpURL }}"
+    }
+  }
+}</code></pre>
+                <p class="mcp-note">
+                    Zeigt Gemini CLI den Server als „Disabled“, zuerst dem Ordner vertrauen
+                    (<code>/permissions</code>).
+                </p>
             </li>
         </ul>
 

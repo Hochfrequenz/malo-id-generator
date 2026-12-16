@@ -236,6 +236,12 @@ func (s *Suite) Test_MCP_Info_Page_Shows_Public_Origin_In_Production_Configurati
 	// the Cursor snippet needs nothing but the URL, because the server is anonymous
 	then.AssertThat(s.T(), strings.Contains(response.Body.String(), "~/.cursor/mcp.json"), is.True())
 	then.AssertThat(s.T(), strings.Contains(response.Body.String(), "\"mcpServers\": {\n    \"id-generator\": {\n      \"url\": \"https://markt.lokations.id/mcp\"\n    }"), is.True())
+	// likewise for Gemini CLI: only "httpUrl", no oauth block and no login text
+	then.AssertThat(s.T(), strings.Contains(response.Body.String(), "~/.gemini/settings.json"), is.True())
+	then.AssertThat(s.T(), strings.Contains(response.Body.String(), "\"mcpServers\": {\n    \"id-generator\": {\n      \"httpUrl\": \"https://markt.lokations.id/mcp\"\n    }"), is.True())
+	then.AssertThat(s.T(), strings.Contains(response.Body.String(), "/mcp auth"), is.False())
+	then.AssertThat(s.T(), strings.Contains(response.Body.String(), "oauth"), is.False())
+	then.AssertThat(s.T(), strings.Contains(response.Body.String(), "https://geminicli.com/docs/tools/mcp-server/"), is.True())
 }
 
 func (s *Suite) Test_Stylesheet_Is_Returned() {
