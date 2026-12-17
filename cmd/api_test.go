@@ -330,7 +330,11 @@ func (s *Suite) Test_Footer_Links_Order() {
 			_ = os.Unsetenv("ID_TYPE_TO_GENERATE")
 		}
 	}()
-	linkPattern := regexp.MustCompile(`<a\b[^>]*>([^<]*)</a>`)
+	// every anchor from its opening tag to the closing tag, across any inner markup
+	linkPattern := regexp.MustCompile(`(?s)<a\b[^>]*>(.*?)</a>`)
+	tagPattern := regexp.MustCompile(`<[^>]*>`)
+	whitespacePattern := regexp.MustCompile(`\s+`)
+	anchorOpeningPattern := regexp.MustCompile(`<a[\s>]`)
 	expectedOrder := []string{"Hochfrequenz", "JSON", "MCP", "GitHub", "Datenschutz", "Impressum"}
 	testCases := []struct {
 		idType string
@@ -357,11 +361,15 @@ func (s *Suite) Test_Footer_Links_Order() {
 			if footerStart < 0 || footerEnd <= footerStart {
 				return
 			}
+			footer := responseBody[footerStart:footerEnd]
 			var linkTexts []string
-			for _, match := range linkPattern.FindAllStringSubmatch(responseBody[footerStart:footerEnd], -1) {
-				linkTexts = append(linkTexts, strings.TrimSpace(match[1]))
+			for _, match := range linkPattern.FindAllStringSubmatch(footer, -1) {
+				text := tagPattern.ReplaceAllString(match[1], "")
+				linkTexts = append(linkTexts, strings.TrimSpace(whitespacePattern.ReplaceAllString(text, " ")))
 			}
 			then.AssertThat(s.T(), linkTexts, is.EqualTo(expectedOrder))
+			// independent cross-check: no anchor in the footer escapes the text comparison
+			then.AssertThat(s.T(), len(anchorOpeningPattern.FindAllString(footer, -1)), is.EqualTo(len(expectedOrder)))
 		})
 	}
 }
