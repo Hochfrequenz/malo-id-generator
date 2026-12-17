@@ -318,3 +318,58 @@ func (s *Suite) Test_All_Id_Pages_Link_To_Mako_Prozesse() {
 			`<a class="mako" href="https://mako-prozesse.hochfrequenz.app">MaKo-Prozesse</a>`), is.True())
 	}
 }
+
+// Test_Footer_Links_Order pins the uniform footer order of the Hochfrequenz apps:
+// app-specific links first, then the common ones, with "Impressum" as the last link.
+func (s *Suite) Test_Footer_Links_Order() {
+	previousValue, hadPreviousValue := os.LookupEnv("ID_TYPE_TO_GENERATE")
+	defer func() {
+		if hadPreviousValue {
+			_ = os.Setenv("ID_TYPE_TO_GENERATE", previousValue)
+		} else {
+			_ = os.Unsetenv("ID_TYPE_TO_GENERATE")
+		}
+	}()
+	// every anchor from its opening tag to the closing tag, across any inner markup
+	linkPattern := regexp.MustCompile(`(?s)<a\b[^>]*>(.*?)</a>`)
+	tagPattern := regexp.MustCompile(`<[^>]*>`)
+	whitespacePattern := regexp.MustCompile(`\s+`)
+	anchorOpeningPattern := regexp.MustCompile(`<a[\s>]`)
+	expectedOrder := []string{"Hochfrequenz", "JSON", "MCP", "GitHub", "Datenschutz", "Impressum"}
+	testCases := []struct {
+		idType string
+		path   string
+	}{
+		{"malo", "/"},
+		{"melo", "/"},
+		{"nelo", "/"},
+		{"srid", "/"},
+		{"trid", "/"},
+		{"lobue", "/"},
+		{"malo", "/mcp-info"},
+	}
+	for _, testCase := range testCases {
+		s.Run(testCase.idType+testCase.path, func() {
+			err := os.Setenv("ID_TYPE_TO_GENERATE", testCase.idType)
+			then.AssertThat(s.T(), err, is.Nil())
+			response := performGetRequest(main.NewRouter(), testCase.path)
+			then.AssertThat(s.T(), response.Code, is.EqualTo(http.StatusOK))
+			responseBody := response.Body.String()
+			footerStart := strings.Index(responseBody, "<footer>")
+			footerEnd := strings.Index(responseBody, "</footer>")
+			then.AssertThat(s.T(), footerStart >= 0 && footerEnd > footerStart, is.True())
+			if footerStart < 0 || footerEnd <= footerStart {
+				return
+			}
+			footer := responseBody[footerStart:footerEnd]
+			var linkTexts []string
+			for _, match := range linkPattern.FindAllStringSubmatch(footer, -1) {
+				text := tagPattern.ReplaceAllString(match[1], "")
+				linkTexts = append(linkTexts, strings.TrimSpace(whitespacePattern.ReplaceAllString(text, " ")))
+			}
+			then.AssertThat(s.T(), linkTexts, is.EqualTo(expectedOrder))
+			// independent cross-check: no anchor in the footer escapes the text comparison
+			then.AssertThat(s.T(), len(anchorOpeningPattern.FindAllString(footer, -1)), is.EqualTo(len(expectedOrder)))
+		})
+	}
+}
