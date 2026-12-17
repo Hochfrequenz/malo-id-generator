@@ -322,6 +322,14 @@ func (s *Suite) Test_All_Id_Pages_Link_To_Mako_Prozesse() {
 // Test_Footer_Links_Order pins the uniform footer order of the Hochfrequenz apps:
 // app-specific links first, then the common ones, with "Impressum" as the last link.
 func (s *Suite) Test_Footer_Links_Order() {
+	previousValue, hadPreviousValue := os.LookupEnv("ID_TYPE_TO_GENERATE")
+	defer func() {
+		if hadPreviousValue {
+			_ = os.Setenv("ID_TYPE_TO_GENERATE", previousValue)
+		} else {
+			_ = os.Unsetenv("ID_TYPE_TO_GENERATE")
+		}
+	}()
 	linkPattern := regexp.MustCompile(`<a\b[^>]*>([^<]*)</a>`)
 	expectedOrder := []string{"Hochfrequenz", "JSON", "MCP", "GitHub", "Datenschutz", "Impressum"}
 	testCases := []struct {
@@ -346,6 +354,9 @@ func (s *Suite) Test_Footer_Links_Order() {
 			footerStart := strings.Index(responseBody, "<footer>")
 			footerEnd := strings.Index(responseBody, "</footer>")
 			then.AssertThat(s.T(), footerStart >= 0 && footerEnd > footerStart, is.True())
+			if footerStart < 0 || footerEnd <= footerStart {
+				return
+			}
 			var linkTexts []string
 			for _, match := range linkPattern.FindAllStringSubmatch(responseBody[footerStart:footerEnd], -1) {
 				linkTexts = append(linkTexts, strings.TrimSpace(match[1]))
