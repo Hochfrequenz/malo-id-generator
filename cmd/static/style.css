@@ -89,6 +89,24 @@ main {
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
 }
 
+/* A flex item is by default at least as wide as its widest unbreakable content, which pushes
+   the page off a phone screen: the 33 character MeLo-ID (see the h1 rule below) and the code
+   blocks on /mcp-info */
+#content {
+    min-width: 0;
+}
+
+/* On the ID pages the card keeps the width of its two buttons side by side (20.25rem) and may
+   reach into the padding of main on small phones, but it is never wider than the screen.
+   `min-width: 0` would squeeze the card around the buttons. */
+#content-and-navbar {
+    min-width: min(20.25rem, 100vw);
+}
+
+#content h1 {
+    overflow-wrap: anywhere;
+}
+
 /* ID selector needed to out-specify the `#content { text-align: center }` rule above */
 #content.mcp-info {
     max-width: 42rem;
