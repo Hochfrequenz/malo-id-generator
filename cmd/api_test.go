@@ -281,6 +281,21 @@ func (s *Suite) Test_Stylesheet_Keeps_Footer_Usable_On_Phones() {
 	}
 }
 
+// Test_Stylesheet_Keeps_Pills_And_Copy_Button_Tappable_On_Phones pins the paddings which make the
+// site pills, the sister-app pills and the copy button of /mcp-info at least 40px high on phones.
+func (s *Suite) Test_Stylesheet_Keeps_Pills_And_Copy_Button_Tappable_On_Phones() {
+	router := main.NewRouter()
+	response := performGetRequest(router, "/style")
+	_, phoneWidth, _ := strings.Cut(response.Body.String(), "@media (max-width: 600px)")
+	for _, rule := range []string{
+		`(?m)^\s*#others a\s*\{\s*padding:\s*0\.7rem 0\.9rem;\s*\}`,
+		`(?m)^\s*#solutions a\s*\{\s*padding:\s*0\.7rem 1rem;\s*\}`,
+		`(?m)^\s*\.mcp-url-box button\s*\{\s*padding:\s*0\.8rem 0\.9rem;\s*\}`,
+	} {
+		then.AssertThat(s.T(), regexp.MustCompile(rule).MatchString(phoneWidth), is.True())
+	}
+}
+
 func (s *Suite) Test_HfStylesheet_Is_Returned() {
 	router := main.NewRouter()
 	response := performGetRequest(router, "/hfstyle")
