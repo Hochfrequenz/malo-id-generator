@@ -97,10 +97,11 @@ main {
 }
 
 /* On the ID pages the card keeps the width of its two buttons side by side (20.25rem) and may
-   reach into the padding of main on small phones, but it is never wider than the screen.
+   reach into the padding of main on small phones, but it is never wider than main. 4rem is the padding of main; unlike 100vw, 100% leaves out
+   the width of a scroll bar.
    `min-width: 0` would squeeze the card around the buttons. */
 #content-and-navbar {
-    min-width: min(20.25rem, 100vw);
+    min-width: min(20.25rem, calc(100% + 4rem));
 }
 
 #content h1 {
@@ -140,6 +141,11 @@ main {
 .mcp-info p {
     line-height: 1.6;
     margin-bottom: 0.75rem;
+}
+
+/* inline paths like ~/.config/opencode/opencode.json) have no place to break and would reach past the card */
+.mcp-info p code {
+    overflow-wrap: anywhere;
 }
 
 .mcp-url-box {

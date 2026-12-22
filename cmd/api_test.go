@@ -259,8 +259,9 @@ func (s *Suite) Test_Stylesheet_Keeps_Pages_Inside_Phone_Width() {
 	outsideMediaQueries, _, _ := strings.Cut(response.Body.String(), "@media")
 	for _, rule := range []string{
 		`(?m)^#content\s*\{\s*min-width:\s*0;\s*\}`,
-		`(?m)^#content-and-navbar\s*\{\s*min-width:\s*min\(20\.25rem,\s*100vw\);\s*\}`,
+		`(?m)^#content-and-navbar\s*\{\s*min-width:\s*min\(20\.25rem,\s*calc\(100%\s*\+\s*4rem\)\);\s*\}`,
 		`(?m)^#content h1\s*\{\s*overflow-wrap:\s*anywhere;\s*\}`,
+		`(?m)^\.mcp-info p code\s*\{\s*overflow-wrap:\s*anywhere;\s*\}`,
 	} {
 		then.AssertThat(s.T(), regexp.MustCompile(rule).MatchString(outsideMediaQueries), is.True())
 	}
