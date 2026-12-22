@@ -267,6 +267,20 @@ func (s *Suite) Test_Stylesheet_Keeps_Pages_Inside_Phone_Width() {
 	}
 }
 
+// Test_Stylesheet_Keeps_Footer_Usable_On_Phones pins that at phone width the footer text starts
+// below the logo and the footer links are high enough to tap.
+func (s *Suite) Test_Stylesheet_Keeps_Footer_Usable_On_Phones() {
+	router := main.NewRouter()
+	response := performGetRequest(router, "/style")
+	_, phoneWidth, _ := strings.Cut(response.Body.String(), "@media (max-width: 600px)")
+	for _, rule := range []string{
+		`(?m)^\s*footer\s*\{\s*background-position:\s*center 0\.75rem;\s*padding-top:\s*3\.5rem;\s*\}`,
+		`(?m)^\s*#footer-content a\s*\{\s*display:\s*inline-block;\s*padding:\s*0\.7rem 0\.4rem;\s*\}`,
+	} {
+		then.AssertThat(s.T(), regexp.MustCompile(rule).MatchString(phoneWidth), is.True())
+	}
+}
+
 func (s *Suite) Test_HfStylesheet_Is_Returned() {
 	router := main.NewRouter()
 	response := performGetRequest(router, "/hfstyle")

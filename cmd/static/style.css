@@ -410,4 +410,16 @@ a.hflink {
     #content {
         padding: 1rem;
     }
+
+    /* logo above the text instead of behind it */
+    footer {
+        background-position: center 0.75rem;
+        padding-top: 3.5rem;
+    }
+
+    /* at least 40px high, so that neighbouring links are not mis-tapped */
+    #footer-content a {
+        display: inline-block;
+        padding: 0.7rem 0.4rem;
+    }
 }
