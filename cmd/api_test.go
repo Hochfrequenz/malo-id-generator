@@ -259,10 +259,25 @@ func (s *Suite) Test_Stylesheet_Keeps_Pages_Inside_Phone_Width() {
 	outsideMediaQueries, _, _ := strings.Cut(response.Body.String(), "@media")
 	for _, rule := range []string{
 		`(?m)^#content\s*\{\s*min-width:\s*0;\s*\}`,
-		`(?m)^#content-and-navbar\s*\{\s*min-width:\s*min\(20\.25rem,\s*100vw\);\s*\}`,
+		`(?m)^#content-and-navbar\s*\{\s*min-width:\s*min\(20\.25rem,\s*calc\(100%\s*\+\s*4rem\)\);\s*\}`,
 		`(?m)^#content h1\s*\{\s*overflow-wrap:\s*anywhere;\s*\}`,
+		`(?m)^\.mcp-info p code\s*\{\s*overflow-wrap:\s*anywhere;\s*\}`,
 	} {
 		then.AssertThat(s.T(), regexp.MustCompile(rule).MatchString(outsideMediaQueries), is.True())
+	}
+}
+
+// Test_Stylesheet_Keeps_Footer_Usable_On_Phones pins that at phone width the footer text starts
+// below the logo and the footer links are high enough to tap.
+func (s *Suite) Test_Stylesheet_Keeps_Footer_Usable_On_Phones() {
+	router := main.NewRouter()
+	response := performGetRequest(router, "/style")
+	_, phoneWidth, _ := strings.Cut(response.Body.String(), "@media (max-width: 600px)")
+	for _, rule := range []string{
+		`(?m)^\s*footer\s*\{\s*background-position:\s*center 0\.75rem;\s*padding-top:\s*3\.5rem;\s*\}`,
+		`(?m)^\s*#footer-content a\s*\{\s*display:\s*inline-block;\s*padding:\s*0\.7rem 0\.4rem;\s*\}`,
+	} {
+		then.AssertThat(s.T(), regexp.MustCompile(rule).MatchString(phoneWidth), is.True())
 	}
 }
 
