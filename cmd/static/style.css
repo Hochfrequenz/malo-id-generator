@@ -422,4 +422,17 @@ a.hflink {
         display: inline-block;
         padding: 0.7rem 0.4rem;
     }
+
+    /* pills and the copy button on /mcp-info: at least 40px high and wide */
+    #others a {
+        padding: 0.7rem 0.9rem;
+    }
+
+    #solutions a {
+        padding: 0.7rem 1rem;
+    }
+
+    .mcp-url-box button {
+        padding: 0.8rem 0.9rem;
+    }
 }
