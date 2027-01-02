@@ -411,18 +411,6 @@ a.hflink {
         padding: 1rem;
     }
 
-    /* logo above the text instead of behind it */
-    footer {
-        background-position: center 0.75rem;
-        padding-top: 3.5rem;
-    }
-
-    /* at least 40px high, so that neighbouring links are not mis-tapped */
-    #footer-content a {
-        display: inline-block;
-        padding: 0.7rem 0.4rem;
-    }
-
     /* pills and the copy button on /mcp-info: at least 40px high and wide */
     #others a {
         padding: 0.7rem 0.9rem;
@@ -434,5 +422,21 @@ a.hflink {
 
     .mcp-url-box button {
         padding: 0.8rem 0.9rem;
+    }
+}
+
+/* Below about 932px the centred footer text would run over the logo on its left,
+   hence this breakpoint is wider than the one for phones */
+@media (max-width: 959px) {
+    /* logo above the text instead of behind it */
+    footer {
+        background-position: center 0.75rem;
+        padding-top: 3.5rem;
+    }
+
+    /* at least 40px high, so that neighbouring links are not mis-tapped */
+    #footer-content a {
+        display: inline-block;
+        padding: 0.7rem 0.4rem;
     }
 }

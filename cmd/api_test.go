@@ -267,17 +267,28 @@ func (s *Suite) Test_Stylesheet_Keeps_Pages_Inside_Phone_Width() {
 	}
 }
 
-// Test_Stylesheet_Keeps_Footer_Usable_On_Phones pins that at phone width the footer text starts
-// below the logo and the footer links are high enough to tap.
+// splitAtMediaBlock returns the content of the first `@media <query>` block and the stylesheet
+// without that block. The block ends at the first closing brace at the start of a line.
+func splitAtMediaBlock(css, query string) (inside, rest string) {
+	block := regexp.MustCompile(`(?ms)^@media ` + regexp.QuoteMeta(query) + `\s*\{(.*?)^\}`).FindStringSubmatchIndex(css)
+	if block == nil {
+		return "", css
+	}
+	return css[block[2]:block[3]], css[:block[0]] + css[block[1]:]
+}
+
+// Test_Stylesheet_Keeps_Footer_Usable_On_Phones pins that on phones and small tablets the footer
+// text starts below the logo and the footer links are high enough to tap.
 func (s *Suite) Test_Stylesheet_Keeps_Footer_Usable_On_Phones() {
 	router := main.NewRouter()
 	response := performGetRequest(router, "/style")
-	_, phoneWidth, _ := strings.Cut(response.Body.String(), "@media (max-width: 600px)")
+	narrow, rest := splitAtMediaBlock(response.Body.String(), "(max-width: 959px)")
 	for _, rule := range []string{
 		`(?m)^\s*footer\s*\{\s*background-position:\s*center 0\.75rem;\s*padding-top:\s*3\.5rem;\s*\}`,
 		`(?m)^\s*#footer-content a\s*\{\s*display:\s*inline-block;\s*padding:\s*0\.7rem 0\.4rem;\s*\}`,
 	} {
-		then.AssertThat(s.T(), regexp.MustCompile(rule).MatchString(phoneWidth), is.True())
+		then.AssertThat(s.T(), regexp.MustCompile(rule).MatchString(narrow), is.True())
+		then.AssertThat(s.T(), regexp.MustCompile(rule).MatchString(rest), is.False())
 	}
 }
 
@@ -286,13 +297,14 @@ func (s *Suite) Test_Stylesheet_Keeps_Footer_Usable_On_Phones() {
 func (s *Suite) Test_Stylesheet_Keeps_Pills_And_Copy_Button_Tappable_On_Phones() {
 	router := main.NewRouter()
 	response := performGetRequest(router, "/style")
-	_, phoneWidth, _ := strings.Cut(response.Body.String(), "@media (max-width: 600px)")
+	phoneWidth, rest := splitAtMediaBlock(response.Body.String(), "(max-width: 600px)")
 	for _, rule := range []string{
 		`(?m)^\s*#others a\s*\{\s*padding:\s*0\.7rem 0\.9rem;\s*\}`,
 		`(?m)^\s*#solutions a\s*\{\s*padding:\s*0\.7rem 1rem;\s*\}`,
 		`(?m)^\s*\.mcp-url-box button\s*\{\s*padding:\s*0\.8rem 0\.9rem;\s*\}`,
 	} {
 		then.AssertThat(s.T(), regexp.MustCompile(rule).MatchString(phoneWidth), is.True())
+		then.AssertThat(s.T(), regexp.MustCompile(rule).MatchString(rest), is.False())
 	}
 }
 
