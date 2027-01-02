@@ -249,6 +249,23 @@ func (s *Suite) Test_Stylesheet_Is_Returned() {
 	response := performGetRequest(router, "/style")
 	then.AssertThat(s.T(), response.Code, is.EqualTo(http.StatusOK))
 }
+
+// Test_Stylesheet_Keeps_Pages_Inside_Phone_Width pins the rules that keep the 33 character
+// MeLo-ID and the code blocks of /mcp-info inside a phone screen. They are needed on every width,
+// hence they must not move into a media query.
+func (s *Suite) Test_Stylesheet_Keeps_Pages_Inside_Phone_Width() {
+	router := main.NewRouter()
+	response := performGetRequest(router, "/style")
+	outsideMediaQueries, _, _ := strings.Cut(response.Body.String(), "@media")
+	for _, rule := range []string{
+		`(?m)^#content\s*\{\s*min-width:\s*0;\s*\}`,
+		`(?m)^#content-and-navbar\s*\{\s*min-width:\s*min\(20\.25rem,\s*100vw\);\s*\}`,
+		`(?m)^#content h1\s*\{\s*overflow-wrap:\s*anywhere;\s*\}`,
+	} {
+		then.AssertThat(s.T(), regexp.MustCompile(rule).MatchString(outsideMediaQueries), is.True())
+	}
+}
+
 func (s *Suite) Test_HfStylesheet_Is_Returned() {
 	router := main.NewRouter()
 	response := performGetRequest(router, "/hfstyle")
