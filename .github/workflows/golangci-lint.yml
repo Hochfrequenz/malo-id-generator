@@ -15,7 +15,7 @@ jobs:
           submodules: 'true'
           ref: ${{ github.event.workflow_run.head_branch }}
       - name: golangci-lint
-        uses: golangci/golangci-lint-action@v9
+        uses: golangci/golangci-lint-action@v10
         with:
           version: v2.15.0
       - name: fmt
